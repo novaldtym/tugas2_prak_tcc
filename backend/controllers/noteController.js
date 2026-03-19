@@ -1,63 +1,118 @@
-const Note = require("../models/Note");
+const noteModel = require("../models/noteModels");
 
-// Get all notes
-exports.getAllNotes = async (req, res) => {
+const getAllNotes = async (req, res) => {
   try {
-    const notes = await Note.findAll({
-      order: [['tanggal_dibuat', 'DESC']]
+    const allNotes = await noteModel.findAll();
+    res.status(200).json({
+      message: "Notes retrieved successfully",
+      data: allNotes,
     });
-    res.status(200).json({ success: true, data: notes });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({
+      message: "Error retrieving notes",
+      error: error.message,
+    });
   }
 };
 
-// Create a new note
-exports.createNote = async (req, res) => {
+const createNote = async (req, res) => {
+  const { judul, isi } = req.body;
+
   try {
-    const { judul, isi } = req.body;
-    const note = await Note.create({ judul, isi });
-    res.status(201).json({ success: true, data: note });
+    const newNote = await noteModel.create({ judul, isi });
+    res.status(201).json({
+      message: "Note created successfully",
+      data: newNote,
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(400).json({
+      message: "Validation error",
+      error: error.message,
+    });
   }
 };
 
-// Update an existing note
-exports.updateNote = async (req, res) => {
+const getNoteById = async (req, res) => {
+  const { id } = req.params;
+
   try {
-    const { id } = req.params;
-    const { judul, isi } = req.body;
-    
-    const note = await Note.findByPk(id);
+    const note = await noteModel.findById(id);
+
     if (!note) {
-      return res.status(404).json({ success: false, message: "Note not found" });
+      return res.status(404).json({
+        message: "Note not found",
+      });
     }
-    
-    note.judul = judul;
-    note.isi = isi;
-    await note.save();
-    
-    res.status(200).json({ success: true, data: note });
+
+    res.status(200).json({
+      message: "Note retrieved successfully",
+      data: note,
+    });
+
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({
+      message: "Error retrieving note",
+      error: error.message,
+    });
   }
 };
 
-// Delete a note
-exports.deleteNote = async (req, res) => {
+const updateNote = async (req, res) => {
+  const { id } = req.params;
+  const { judul, isi } = req.body;
+
   try {
-    const { id } = req.params;
-    
-    const note = await Note.findByPk(id);
+
+    const note = await noteModel.findById(id);
+
     if (!note) {
-      return res.status(404).json({ success: false, message: "Note not found" });
+      return res.status(404).json({
+        message: "Note not found",
+      });
     }
-    
-    await note.destroy();
-    
-    res.status(200).json({ success: true, message: "Note deleted successfully" });
+
+    const updatedNote = await noteModel.updateById(id, { judul, isi });
+    res.status(200).json({
+      message: "Note updated successfully",
+      data: updatedNote,
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({
+      message: "Error updating note",
+      error: error.message,
+    });
   }
+};
+
+const deleteNote = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+
+    const note = await noteModel.findById(id);
+    if (!note) {
+      return res.status(404).json({
+        message: "Note not found",
+      });
+    }
+
+    const deletedNote = await noteModel.deleteById(id);
+    res.status(200).json({
+      message: "Note deleted successfully",
+      data: deletedNote,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error deleting note",
+      error: error.message,
+    });
+  }
+};
+
+module.exports = {
+  getAllNotes,
+  createNote,
+  getNoteById,
+  updateNote,
+  deleteNote,
 };
