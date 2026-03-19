@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:3000/api/notes';
+const API_URL = 'http://localhost:3000/api/v1/notes';
 
 // DOM Elements
 const notesList = document.getElementById('notes-list');
