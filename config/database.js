@@ -1,10 +1,15 @@
-const { Sequelize } = require("sequelize");
+const { Sequelize } = require('sequelize');
+require('dotenv').config();
 
-// Koneksi ke database MySQL lokal ('notes_db') dengan user 'root' tanpa password
-const sequelize = new Sequelize("notes_db", "root", "", {
-  host: "localhost",
-  dialect: "mysql",
-  logging: false, // Set to true to see SQL queries
-});
+const sequelize = new Sequelize(
+  process.env.DB_NAME, 
+  process.env.DB_USER, 
+  process.env.DB_PASS, 
+  {
+    host: process.env.DB_HOST,
+    dialect: 'mysql',
+    logging: false,
+  }
+);
 
 module.exports = sequelize;
