@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:3000/api/v1/notes';
+const API_URL = 'https://be-tugas3-tcc-165-385639935267.us-central1.run.app/api/v1/notes';
 
 // DOM Elements
 const notesList = document.getElementById('notes-list');
