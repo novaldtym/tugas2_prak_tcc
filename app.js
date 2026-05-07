@@ -61,7 +61,7 @@ async function fetchNotes() {
         const response = await fetch(API_URL);
         const result = await response.json();
         
-        if (result.success) {
+        if (result.data) {
             renderNotes(result.data);
         } else {
             throw new Error(result.message);
