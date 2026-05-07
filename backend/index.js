@@ -28,7 +28,16 @@ app.use("/api/v1/notes", noteRoutes); // Untuk setting routes note
 
 // Sync Database dan Jalankan Server
 const port = process.env.PORT || 3000;
-sequelize.sync().then(() => {
-  console.log("Database synced");
-  app.listen(port, () => console.log(`Server running on port ${port}`));
+app.listen(port, '0.0.0.0', () => {
+  console.log(`Server running on port ${port}`);
+  
+  // Sinkronisasi database dijalankan setelah server 'listening'
+  sequelize.sync()
+    .then(() => {
+      console.log("Database synced successfully");
+    })
+    .catch((err) => {
+      // Jika DB gagal, server tidak akan mati, sehingga kamu bisa cek errornya di Logs
+      console.error("Database sync failed, but server is still alive:", err.message);
+    });
 });
